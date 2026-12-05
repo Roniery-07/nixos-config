@@ -30,12 +30,6 @@ in
     };
   };
 
-  programs.kitty = {
-    enable = true;
-    settings = {
-      shell = "${pkgs.nushell}/bin/nu";
-    };
-  };
 
   programs.nix-your-shell = {
     enable = true;
@@ -47,6 +41,7 @@ in
     "hypr".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/hypr";
     "waybar".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/waybar";
     "nvim".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/nvim";
+    "kitty".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/kitty";
   };
 
   programs.home-manager.enable = true;
