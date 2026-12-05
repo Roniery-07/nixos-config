@@ -18,7 +18,6 @@
 
   # Configuração do NuShell
   programs.nushell = {
-    loadSessionVariables = true;
     enable = true;
   };
 
