@@ -18,12 +18,12 @@
 
   # Configuração do NuShell
   programs.nushell = {
+    loadSessionVariables = true;
     enable = true;
   };
 
   programs.kitty = {
     enable = true;
-    loadSessionVariables = true;
     settings = {
       shell = "${pkgs.nushell}/bin/nu";
     };
