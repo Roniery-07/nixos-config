@@ -1,10 +1,11 @@
 { config, pkgs, ... }:
 
+let
+  dotfilesDir = "${config.home.homeDirectory}/nixos-config/dotfiles";
+in
 {
   home.username = "roniery-abreu";
   home.homeDirectory = "/home/roniery-abreu";
-
-  # Mantenha a mesma versão inicial da instalação
   home.stateVersion = "26.05";
 
   # Pacotes pessoais instalados apenas para o seu usuário
@@ -14,6 +15,11 @@
     fzf
     btop
     tree
+    gcc
+    gnumake
+    unzip
+    nodejs
+    wl-clipboard
   ];
 
   # Configuração do NuShell
@@ -37,10 +43,11 @@
   };
 
 
-  # Exemplo de gerenciamento de dotfiles (descomente quando copiar suas pastas para /etc/nixos/dotfiles/)
-  # xdg.configFile."hypr".source = ./dotfiles/hypr;
-  # xdg.configFile."waybar".source = ./dotfiles/waybar;
-  # xdg.configFile."nvim".source = ./dotfiles/nvim;
+  xdg.configFile = {
+    "hypr".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/hypr";
+    "waybar".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/waybar";
+    "nvim".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/nvim";
+  };
 
   programs.home-manager.enable = true;
 }
