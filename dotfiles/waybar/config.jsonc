@@ -147,11 +147,11 @@
       "headset": "󰋎",
       "default": ["", "", ""]
     },
-    "tooltip-format": "Output: {desc}\nVolume: {volume}%\nLeft: Mixer • Right: Mute • Scroll: Volume",
+    "tooltip-format": "Output: {desc}\nVolume: {volume}%\nLeft: Audio Popup • Right: Mute • Scroll: Volume",
     "max-volume": 100,
     "scroll-step": 2,
     "smooth-scrolling-threshold": 1,
-    "on-click": "pavucontrol",
+    "on-click": "waybar-audio-popup output",
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
   },
 
@@ -159,10 +159,10 @@
     "format": "{format_source}",
     "format-source": "",
     "format-source-muted": "",
-    "tooltip-format": "Mic: {source_volume}%\nLeft: Mixer • Right: Mute • Scroll: Gain",
+    "tooltip-format": "Mic: {source_volume}%\nLeft: Audio Popup • Right: Mute • Scroll: Gain",
     "scroll-step": 2,
     "smooth-scrolling-threshold": 1,
-    "on-click": "pavucontrol -t 4",
+    "on-click": "waybar-audio-popup input",
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
     "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 2%+",
     "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 2%-"
