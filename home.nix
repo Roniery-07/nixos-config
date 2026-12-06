@@ -4,7 +4,8 @@
   imports = [
     ./modules/home/packages.nix
     ./modules/home/dotfiles.nix
-    ./modules/home/zsh.nix
+    ./modules/home/terminal.nix
+    ./modules/home/desktop.nix
   ];
 
   config = {  
@@ -18,6 +19,7 @@
       };
 
       programs.home-manager.enable = true;
+      fonts.fontconfig.enable = true;
    };
 
 
@@ -26,5 +28,6 @@
     default = "${config.home.homeDirectory}/nixos-config/dotfiles";
     description = "Absolute path to dotfiles";
   };
+
 
 }

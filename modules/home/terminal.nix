@@ -1,6 +1,11 @@
 { config, pkgs, ... }:
 
 {
+  programs.tmux = {
+    enable = true;
+    shell = "${pkgs.zsh}/bin/zsh";
+  };
+
   programs.zsh = {
     enable = true;
     autosuggestion.enable = true;

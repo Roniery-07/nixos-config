@@ -1,5 +1,5 @@
 # Pacotes pessoais instalados apenas para o seu usuário
-{ config, pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 {
   home.packages = with pkgs; [
     ripgrep
@@ -14,5 +14,7 @@
     wl-clipboard
     wofi
     tree-sitter
+    tmux
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli
   ];
 }
