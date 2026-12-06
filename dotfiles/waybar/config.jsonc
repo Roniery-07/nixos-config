@@ -78,19 +78,28 @@
   },
 
   "mpris": {
-    "format": "󰋎 {title}",
-    "format-paused": "<i><span color='#7f849c'>{status_icon} {artist}</span></i>",
-    "max-length": 28,
+    "format": "{player_icon} {dynamic}",
+    "format-paused": "{status_icon} <i>{dynamic}</i>",
+    "format-stopped": "",
+    "dynamic-order": ["artist", "title"],
+    "dynamic-separator": " - ",
+    "dynamic-len": 40,
+    "ellipsis": "…",
     "player-icons": {
       "default": "󰋎",
       "spotify": "",
       "mpv": "󰐹",
-      "firefox": ""
+      "firefox": "",
+      "chromium": "",
+      "brave": "",
+      "vlc": "󰕼"
     },
     "status-icons": {
-      "paused": "󰋐"
+      "paused": "󰏤"
     },
-    "tooltip-format": "{player}: {artist} - {title}\nLeft: Play/Pause • Right: Next • Middle: Stop"
+    "on-scroll-up": "playerctl next",
+    "on-scroll-down": "playerctl previous",
+    "tooltip-format": "{player} ({status})\n{dynamic}\nLeft: Play/Pause • Right: Next • Middle: Stop • Scroll: Track"
   },
 
   "hyprland/workspaces": {

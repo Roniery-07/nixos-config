@@ -24,6 +24,7 @@
     neovim
     wl-clipboard
     brightnessctl
+    playerctl
     pavucontrol
     wofi
     kitty

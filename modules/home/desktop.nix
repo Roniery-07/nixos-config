@@ -7,5 +7,7 @@
     name = "Bibata-Modern-Ice";
     size = 24;
   };
+
+  services.playerctld.enable = true;
 }
 
