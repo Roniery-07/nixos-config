@@ -20,22 +20,22 @@ in
     unzip
     nodejs
     wl-clipboard
+    wofi
   ];
-
-  # Configuração do NuShell
-  programs.nushell = {
-    enable = true;
-    settings = {
-      show_banner = false;
-    };
-  };
-
 
   programs.nix-your-shell = {
     enable = true;
-    enableNushellIntegration = true;
+    enableZshIntegration = true;
   };
 
+  programs.zsh = {
+    enable = true;
+    oh-my-zsh = {
+      enable = true;
+      plugins = ["git"];
+      theme = "robbyrussell";
+    };
+  };
 
   xdg.configFile = {
     "hypr".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/hypr";
@@ -43,6 +43,8 @@ in
     "nvim".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/nvim";
     "kitty".source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/kitty";
   };
+
+
 
   programs.home-manager.enable = true;
 }
