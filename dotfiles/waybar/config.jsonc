@@ -1,19 +1,188 @@
 {
-   "include": [
-     "$HOME/.config/waybar/Modules",
-     "$HOME/.config/waybar/ModulesCustom",
-     ],
+  "layer": "top",
+  "position": "top",
+  "exclusive": true,
+  "reload_style_on_change": true,
+  "height": 28,
+  "margin-top": 6,
+  "margin-left": 10,
+  "margin-right": 10,
+  "spacing": 0,
 
-    "layer": "top",
-    "position": "top",
-    "margin-top": 5,
-    "width": 1340,
-    "modules-left": [ "clock", "group/main", "tray", "hyprland/workspaces", "mpris"],
-    "modules-center": [ ],
-    "modules-right": [ "custom/update", "network", "pulseaudio", "custom/power"  ],
-    "sway/window": {
-        "max-length": 50
+  "modules-left": [
+    "custom/launcher",
+    "clock",
+    "idle_inhibitor",
+    "tray",
+    "mpris"
+  ],
+
+  "modules-center": [
+    "hyprland/workspaces"
+  ],
+
+  "modules-right": [
+    "network",
+    "pulseaudio#output",
+    "pulseaudio#input",
+    "memory",
+    "cpu",
+    "custom/power"
+  ],
+
+  "custom/launcher": {
+    "format": "",
+    "on-click": "pkill -x '\\.?wofi(-wrapped)?' || wofi --show drun",
+    "on-click-right": "kitty",
+    "tooltip-format": "Launcher (Left Click)\nTerminal (Right Click)"
+  },
+
+  "clock": {
+    "format": " {:%H:%M  %d/%m/%Y}",
+    "format-alt": " {:%A, %d %B %Y  W%V}",
+    "tooltip-format": "<tt><small>{calendar}</small></tt>",
+    "calendar": {
+      "mode": "month",
+      "mode-mon-col": 3,
+      "weeks-pos": "right",
+      "on-scroll": 1,
+      "format": {
+        "months": "<span color='#e6dfd3'><b>{}</b></span>",
+        "days": "<span color='#c0caf5'>{}</span>",
+        "weeks": "<span color='#7dcfff'><b>W{}</b></span>",
+        "weekdays": "<span color='#e0af68'><b>{}</b></span>",
+        "today": "<span color='#f7768e'><b><u>{}</u></b></span>"
+      }
     },
-    
- 
+    "actions": {
+      "on-click-right": "mode",
+      "on-scroll-up": "shift_up",
+      "on-scroll-down": "shift_down"
+    }
+  },
+
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {
+      "activated": "󰛊",
+      "deactivated": "󰾫"
+    },
+    "tooltip-format-activated": "Idle inhibitor: ON (screen stays awake)",
+    "tooltip-format-deactivated": "Idle inhibitor: OFF"
+  },
+
+  "tray": {
+    "icon-size": 14,
+    "spacing": 6,
+    "show-passive-items": true
+  },
+
+  "mpris": {
+    "format": "󰋎 {title}",
+    "format-paused": "<i><span color='#7f849c'>{status_icon} {artist}</span></i>",
+    "max-length": 28,
+    "player-icons": {
+      "default": "󰋎",
+      "spotify": "",
+      "mpv": "󰐹",
+      "firefox": ""
+    },
+    "status-icons": {
+      "paused": "󰋐"
+    },
+    "tooltip-format": "{player}: {artist} - {title}\nLeft: Play/Pause • Right: Next • Middle: Stop"
+  },
+
+  "hyprland/workspaces": {
+    "on-click": "activate",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "format": "{icon}",
+    "format-icons": {
+      "active": "󰮯",
+      "default": "",
+      "empty": "",
+      "focused": "",
+      "urgent": ""
+    },
+    "persistent-workspaces": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": [],
+      "6": []
+    }
+  },
+
+  "network": {
+    "interval": 3,
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "format": "{icon}",
+    "format-wifi": "{icon}",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰤮",
+    "tooltip-format-wifi": "{essid} ({signalStrength}% • {frequency} GHz)\nIP: {ipaddr}\n⇣ {bandwidthDownBytes}  ⇡ {bandwidthUpBytes}",
+    "tooltip-format-ethernet": "{ifname} ({ipaddr})\n⇣ {bandwidthDownBytes}  ⇡ {bandwidthUpBytes}",
+    "tooltip-format-disconnected": "Disconnected",
+    "on-click": "kitty --title nmtui -e nmtui"
+  },
+
+  "pulseaudio#output": {
+    "format": "{icon}",
+    "format-muted": "󰝟",
+    "format-bluetooth": "󰂯 {icon}",
+    "format-icons": {
+      "headphone": "",
+      "headset": "󰋎",
+      "default": ["", "", ""]
+    },
+    "tooltip-format": "Output: {desc}\nVolume: {volume}%\nLeft: Mixer • Right: Mute • Scroll: Volume",
+    "max-volume": 100,
+    "scroll-step": 2,
+    "smooth-scrolling-threshold": 1,
+    "on-click": "pavucontrol",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+
+  "pulseaudio#input": {
+    "format": "{format_source}",
+    "format-source": "",
+    "format-source-muted": "",
+    "tooltip-format": "Mic: {source_volume}%\nLeft: Mixer • Right: Mute • Scroll: Gain",
+    "scroll-step": 2,
+    "smooth-scrolling-threshold": 1,
+    "on-click": "pavucontrol -t 4",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 2%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 2%-"
+  },
+
+  "memory": {
+    "interval": 2,
+    "format": " {percentage}%",
+    "tooltip-format": "RAM: {used:0.1f} GiB / {total:0.1f} GiB ({percentage}%)\nSwap: {swapUsed:0.1f} GiB / {swapTotal:0.1f} GiB",
+    "on-click": "kitty --title btop -e btop",
+    "states": {
+      "warning": 75,
+      "critical": 90
+    }
+  },
+
+  "cpu": {
+    "interval": 2,
+    "format": " {usage}%",
+    "tooltip-format": "CPU Usage: {usage}%\nAvg Freq: {avg_frequency} GHz\nLoad: {load}",
+    "on-click": "kitty --title btop -e btop",
+    "states": {
+      "warning": 75,
+      "critical": 90
+    }
+  },
+
+  "custom/power": {
+    "format": "⏻",
+    "on-click": "$HOME/.config/waybar/scripts/power-menu.sh",
+    "tooltip-format": "Power Menu"
+  }
 }

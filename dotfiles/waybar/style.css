@@ -1,116 +1,217 @@
+@import "colors.css";
+
 * {
-    border: none;
-    font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
-    font-size: 10px;
-    
-    min-height: 0;
-    margin: 0;
-    padding: 0;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  min-height: 0;
+  font-family: "JetBrainsMono Nerd Font", "Font Awesome 6 Free", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 window#waybar {
-    background: transparent;
-    color: white;
+  background-color: @bg;
+  color: @fg;
+  border: 1px solid @border;
+  border-radius: 6px;
+  transition: background-color 200ms ease;
 }
 
-tooltip {
-  background: rgba(4, 4, 4, 0.8);
-  border: 1px solid rgba(100, 114, 125, 0.5);
-}
-tooltip label {
-  color: white;
+.modules-left {
+  margin-left: 8px;
 }
 
-#workspaces {
-    transition: all 150ms ease-in-out;
+.modules-right {
+  margin-right: 8px;
 }
 
-#workspaces button {
-    transition: all 150ms ease-in-out;
-    padding: 1px 0px;
-    background:rgba(0, 0, 0, 0.3);
-    color: white;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    margin: 0 2px;
-    margin-top: 0;
+/* Shared module spacing & subtle hover pill */
+#custom-launcher,
+#clock,
+#idle_inhibitor,
+#tray,
+#mpris,
+#network,
+#pulseaudio,
+#memory,
+#cpu,
+#custom-power {
+  margin: 3px 4px;
+  padding: 0 6px;
+  border-radius: 4px;
+  color: @fg;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
-#workspaces button.active {
-    border: 1px solid alpha(#121212, 0.4);
-    background-color:alpha(#ffffff, 0.8);
-    color:#121212;
-    transition: all 150ms ease-in-out;
-    min-width: 35px;
-    border-radius: 8px;
+#custom-launcher:hover,
+#clock:hover,
+#idle_inhibitor:hover,
+#mpris:hover,
+#network:hover,
+#pulseaudio:hover,
+#memory:hover,
+#cpu:hover {
+  background-color: @bg-hover;
 }
 
+/* NixOS launcher icon */
+#custom-launcher {
+  color: @accent;
+  font-size: 15px;
+  padding: 0 7px 0 5px;
+  margin-left: 2px;
+}
+
+/* Clock */
 #clock {
-    font-weight: 800;
-    background:alpha(#121212, 0.4);
-    border-radius: 8px;
-    padding: 0px 5px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
 }
 
-#pulseaudio {
-    font-weight: 800;
-    background:alpha(#121212, 0.4);
-    border-radius: 8px;
-    padding: 0px 5px;
-    margin: 0 3px;
+/* Idle inhibitor */
+#idle_inhibitor {
+  color: @fg-muted;
+  font-size: 13px;
 }
 
+#idle_inhibitor.activated {
+  color: @accent-alt;
+}
+
+/* System tray */
 #tray {
-    font-weight: 800;
-    background:alpha(#121212, 0.4);
-    border-radius: 99px;
-    padding: 0px 5px;
-    margin: 0 4px;
+  background-color: transparent;
 }
 
-#custom-media {
-    margin: 0 2px;
-    padding: 2px 10px;
-    border-radius: 10px;
-    background: rgba(0, 0, 0, 0.3);
-    color: aliceblue; /* aliceblue */
-    font-weight: bold;
+#tray > .passive {
+  -gtk-icon-effect: dim;
 }
 
-#network {
-    font-weight: 800;
-    background:alpha(#121212, 0.4);
-    border-radius: 8px;
-    padding: 0px 5px;
-    margin: 0 3px;
+#tray > .needs-attention {
+  -gtk-icon-effect: highlight;
+  color: @warning;
+}
+
+/* Media player (MPRIS) with V6.d subtle breathing animation */
+@keyframes mpris-breathe {
+  to {
+    color: @fg-muted;
+  }
 }
 
 #mpris {
-    font-weight: 800;
-    background:alpha(#121212, 0.4);
-    border-radius: 8px;
-    padding: 0px 5px;
-    margin: 0 2px;
+  font-size: 11px;
+  color: @fg;
 }
 
-#custom-update,
-#custom-reboot,
+#mpris.playing {
+  animation-name: mpris-breathe;
+  animation-duration: 3s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+#mpris.paused {
+  animation: none;
+  color: @fg-muted;
+}
+
+/* Center Hyprland workspaces (V6.d Pac-Man & minimal dots) */
+#workspaces {
+  padding: 0 4px;
+  margin: 0;
+}
+
+#workspaces button {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  min-width: 18px;
+  padding: 0 4px;
+  margin: 2px 2px;
+  border-radius: 4px;
+  color: @fg;
+  font-size: 13px;
+  opacity: 0.85;
+  transition: color 150ms ease, opacity 150ms ease, background-color 150ms ease;
+}
+
+#workspaces button:hover {
+  background-color: @bg-hover;
+  opacity: 1;
+}
+
+#workspaces button.empty {
+  color: @fg-muted;
+  font-size: 12px;
+  opacity: 1;
+}
+
+#workspaces button.active,
+#workspaces button.empty.active {
+  color: @accent;
+  font-size: 15px;
+  opacity: 1;
+}
+
+#workspaces button.urgent {
+  color: @critical;
+  opacity: 1;
+}
+
+/* Right-side controls */
+#network {
+  font-size: 13px;
+}
+
+#network.disconnected {
+  color: @critical;
+}
+
+#pulseaudio {
+  font-size: 13px;
+}
+
+#pulseaudio.muted,
+#pulseaudio.source-muted {
+  color: @critical;
+}
+
+#memory.warning,
+#cpu.warning {
+  color: @warning;
+}
+
+#memory.critical,
+#cpu.critical {
+  color: @critical;
+}
+
+/* Power button */
 #custom-power {
-    font-weight: 800;
-    background:alpha(#121212, 0.4);
-    border-radius: 8px;
-    padding: 0px 5px;
-    margin: 0 2px;
+  font-size: 13px;
+  color: @fg-muted;
+  padding: 0 7px;
+  margin-right: 2px;
 }
 
-#group-main,
-#group_main,
-#main {
-    background-color: alpha(#121212, 0.4);
-    border-radius: 16px;
-	padding-top: 2px;
-	padding-bottom: 2px;
-	padding-right: 8px;
-	padding-left: 8px;
-	margin: 0 0 0 5px;
+#custom-power:hover {
+  background-color: alpha(@critical, 0.18);
+  color: @critical;
+}
+
+/* Tooltips */
+tooltip {
+  background-color: @bg-solid;
+  border: 1px solid alpha(@fg, 0.25);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+tooltip label {
+  color: @fg;
+  font-size: 11px;
+  font-weight: 400;
 }
