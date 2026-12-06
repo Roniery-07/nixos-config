@@ -25,6 +25,8 @@
     description = "Roniery Abreu";
   };
 
+  programs.nix-ld.enable = true;
+
   services.openssh.enable = true;
 
   system.stateVersion = "26.05";

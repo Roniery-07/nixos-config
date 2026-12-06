@@ -1,5 +1,5 @@
 -- lsp
-vim.lsp.enable({ "lua_ls", "tsc", "roslyn_ls", "nixd"})
+vim.lsp.enable({ "lua_ls", "tsc", "roslyn_ls", "nixd", "clangd" })
 vim.diagnostic.config({ virtual_text = true })
 
 vim.opt.completeopt = { "menuone", "noinsert", "popup", "fuzzy" }

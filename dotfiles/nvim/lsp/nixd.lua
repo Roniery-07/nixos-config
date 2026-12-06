@@ -12,4 +12,19 @@ return {
   cmd = { 'nixd' },
   filetypes = { 'nix' },
   root_markers = { 'flake.nix', '.git' },
+  settings = {
+    nixd = {
+      nixpkgs = {
+        expr = 'import (builtins.getFlake "/home/roniery-abreu/nixos-config").inputs.nixpkgs { }',
+      },
+      options = {
+        nixos = {
+          expr = '(builtins.getFlake "/home/roniery-abreu/nixos-config").nixosConfigurations.nixosbtw.options',
+        },
+        home_manager = {
+          expr = '(builtins.getFlake "/home/roniery-abreu/nixos-config").nixosConfigurations.nixosbtw.options.home-manager.users.type.getSubOptions []',
+        },
+      },
+    },
+  },
 }

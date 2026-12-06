@@ -16,5 +16,7 @@
     tree-sitter
     tmux
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli
+    clang-tools
+    nixd
   ];
 }
