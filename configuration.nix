@@ -21,7 +21,7 @@
   users.users.roniery-abreu = {
     isNormalUser = true;
     shell = pkgs.zsh;
-    extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
+    extraGroups = [ "wheel" "networkmanager" "video" "audio" "dialout"];
     description = "Roniery Abreu";
   };
 

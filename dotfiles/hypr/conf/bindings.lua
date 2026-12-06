@@ -6,7 +6,7 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 -- Set programs that you use
 terminal    = "kitty"
 fileManager = "dolphin"
-menu        = "wofi --show drun"
+menu        = "pkill -x '\\.?wofi(-wrapped)?' || wofi --show drun"
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))

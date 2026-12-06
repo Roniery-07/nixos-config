@@ -10,8 +10,8 @@ fi
 choice=$(printf "󰐥  Shutdown\n󰜉  Reboot\n󰤄  Suspend\n󰍃  Logout" | \
   wofi --dmenu \
        --prompt "Power" \
-       --width 220 \
-       --height 190 \
+       --width 240 \
+       --height 245 \
        --cache-file /dev/null \
        --insensitive)
 

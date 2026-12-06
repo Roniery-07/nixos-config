@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Handbook: NixOS &amp; PlatformIO</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --bg-surface: #171a21;
+      --bg-elevated: #1d212b;
+      --bg-code: #0d0f14;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --fg: #e6dfd3;
+      --fg-muted: #9aa0ae;
+      --fg-subtle: #6b7280;
+      --accent: #7dcfff;
+      --accent-bg: rgba(125, 207, 255, 0.11);
+      --green: #a6e3a1;
+      --green-bg: rgba(166, 227, 161, 0.10);
+      --yellow: #e0af68;
+      --yellow-bg: rgba(224, 175, 104, 0.11);
+      --red: #f7768e;
+      --red-bg: rgba(247, 118, 142, 0.11);
+      --purple: #bb9af7;
+      --font-sans: "Inter", "Noto Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrainsMono Nerd Font", "JetBrains Mono", "Fira Code", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 420px at 80% -10%, rgba(125, 207, 255, 0.07), transparent 60%),
+        radial-gradient(700px 380px at 10% 10%, rgba(166, 227, 161, 0.05), transparent 60%),
+        var(--bg);
+    }
+
+    /* Reading progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      z-index: 1000;
+      transition: width 80ms linear;
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      max-width: 1240px;
+      margin: 0 auto;
+      gap: 40px;
+      padding: 36px 28px 96px;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: 28px;
+      align-self: start;
+      max-height: calc(100vh - 56px);
+      overflow-y: auto;
+      padding: 20px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent-bg);
+      border: 1px solid rgba(125, 207, 255, 0.3);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--fg);
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--fg-muted);
+      font-family: var(--font-mono);
+    }
+
+    .toc-group-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--fg-subtle);
+      margin: 14px 8px 6px;
+    }
+
+    .toc a {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: var(--fg-muted);
+      text-decoration: none;
+      font-size: 13px;
+      line-height: 1.35;
+      border-left: 2px solid transparent;
+      transition: all 140ms ease;
+    }
+
+    .toc a.sub {
+      padding-left: 20px;
+      font-size: 12px;
+      color: var(--fg-subtle);
+    }
+
+    .toc a:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--fg);
+    }
+
+    .toc a.active {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .content {
+      min-width: 0;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 32px;
+      background: linear-gradient(145deg, rgba(125, 207, 255, 0.09), rgba(23, 26, 33, 0.95) 55%);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      margin-bottom: 42px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 3vw, 2.45rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      color: #f4efe6;
+    }
+
+    .hero p {
+      color: var(--fg-muted);
+      font-size: 15.5px;
+      max-width: 68ch;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--fg-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    /* Sections & Headings */
+    section {
+      margin-bottom: 54px;
+      scroll-margin-top: 28px;
+    }
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.55rem;
+      line-height: 1.25;
+      color: #f4efe6;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sec-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--accent);
+      background: var(--accent-bg);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    h3 {
+      font-size: 1.16rem;
+      color: var(--fg);
+      margin: 28px 0 10px;
+      scroll-margin-top: 28px;
+    }
+
+    h4 {
+      font-size: 0.98rem;
+      color: var(--accent);
+      margin: 20px 0 8px;
+      font-family: var(--font-mono);
+    }
+
+    p {
+      margin-bottom: 14px;
+      color: var(--fg);
+    }
+
+    ul, ol {
+      margin: 10px 0 18px 22px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    strong {
+      color: #f7f3eb;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Inline code */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Code Blocks */
+    .code-wrap {
+      position: relative;
+      margin: 16px 0 22px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--fg-muted);
+    }
+
+    .copy-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--fg-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 9px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .copy-btn:hover {
+      color: var(--fg);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .copy-btn.copied {
+      color: var(--green);
+      border-color: rgba(166, 227, 161, 0.4);
+      background: var(--green-bg);
+    }
+
+    pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--fg);
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    /* Syntax colors */
+    .kw { color: var(--purple); }
+    .str { color: var(--green); }
+    .cmt { color: var(--fg-subtle); font-style: italic; }
+    .attr { color: var(--accent); }
+    .val { color: var(--yellow); }
+    .err { color: var(--red); }
+
+    /* Callouts */
+    .callout {
+      padding: 16px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      margin: 20px 0;
+      background: var(--bg-surface);
+    }
+
+    .callout-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+
+    .callout p:last-child, .callout ul:last-child {
+      margin-bottom: 0;
+    }
+
+    .callout.tip {
+      border-left-color: var(--green);
+      background: linear-gradient(90deg, var(--green-bg), var(--bg-surface) 45%);
+    }
+    .callout.tip .callout-title { color: var(--green); }
+
+    .callout.important {
+      border-left-color: var(--yellow);
+      background: linear-gradient(90deg, var(--yellow-bg), var(--bg-surface) 45%);
+    }
+    .callout.important .callout-title { color: var(--yellow); }
+
+    .callout.warning {
+      border-left-color: var(--red);
+      background: linear-gradient(90deg, var(--red-bg), var(--bg-surface) 45%);
+    }
+    .callout.warning .callout-title { color: var(--red); }
+
+    /* Cards Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin: 18px 0 22px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      margin-bottom: 8px;
+    }
+
+    .tag-blue { color: var(--accent); background: var(--accent-bg); }
+    .tag-green { color: var(--green); background: var(--green-bg); }
+    .tag-yellow { color: var(--yellow); background: var(--yellow-bg); }
+    .tag-red { color: var(--red); background: var(--red-bg); }
+
+    .card h4 {
+      margin: 0 0 6px;
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 15px;
+    }
+
+    .card p {
+      font-size: 13.5px;
+      color: var(--fg-muted);
+      margin-bottom: 0;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 24px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* SVG Diagram wrapper */
+    .diagram-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0 24px;
+      overflow-x: auto;
+    }
+
+    .diagram-box svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Decision steps */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 14px;
+      align-items: start;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .step-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-title {
+      font-weight: 700;
+      color: #f4efe6;
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--fg-muted);
+      margin-bottom: 0;
+    }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--fg-subtle);
+      font-family: var(--font-mono);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 20px 16px 64px;
+      }
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge">λ</div>
+        <div>
+          <div class="brand-title">NixOS &amp; PlatformIO</div>
+          <div class="brand-sub">Handbook • nixosbtw</div>
+        </div>
+      </div>
+
+      <nav class="toc">
+        <div class="toc-group-label">Fundamentos</div>
+        <a href="#sec-mental">1. Modelo Mental do NixOS</a>
+        <a href="#sec-fhs" class="sub">FHS vs /nix/store</a>
+        <a href="#sec-solucoes" class="sub">3 Soluções p/ Binários</a>
+
+        <div class="toc-group-label">Seu Repositório</div>
+        <a href="#sec-repo">2. Anatomia da sua Config</a>
+        <a href="#sec-sintaxe" class="sub">Módulos e Sintaxe</a>
+        <a href="#sec-onde" class="sub">Onde Colocar Cada Coisa</a>
+
+        <div class="toc-group-label">PlatformIO na Prática</div>
+        <a href="#sec-pio">3. Dissecando o PlatformIO</a>
+        <a href="#sec-pio-pkgs" class="sub">platformio vs core</a>
+        <a href="#sec-udev" class="sub">udev + Grupo dialout</a>
+        <a href="#sec-devshell" class="sub">shell.nix vs Flake devShell</a>
+        <a href="#sec-fhs-custom" class="sub">buildFHSEnv Customizado</a>
+        <a href="#sec-neovim" class="sub">Neovim + clangd (LSP)</a>
+
+        <div class="toc-group-label">Autonomia</div>
+        <a href="#sec-framework">4. Framework p/ Qualquer Setup</a>
+        <a href="#sec-troubleshooting">5. Troubleshooting Rápido</a>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="content">
+      <header class="hero">
+        <div class="hero-eyebrow">⚡ Guia Definitivo • Desenvolvimento Embarcado no NixOS</div>
+        <h1>Handbook: NixOS &amp; PlatformIO</h1>
+        <p>
+          Tudo que você precisa entender — da arquitetura do <code>/nix/store</code> às regras
+          <code>udev</code>, <code>buildFHSEnv</code> e <code>devShells</code> — mapeado diretamente
+          para o seu repositório <code>nixos-config</code> para você montar <strong>qualquer</strong>
+          ambiente sozinho.
+        </p>
+        <div class="hero-meta">
+          <span class="pill">Host: nixosbtw</span>
+          <span class="pill">NixOS 26.05 + Flakes</span>
+          <span class="pill">Home Manager</span>
+          <span class="pill">Neovim + Hyprland</span>
+        </div>
+      </header>
+
+      <!-- SECTION 1 -->
+      <section id="sec-mental">
+        <h2><span class="sec-num">01</span> O Modelo Mental do NixOS</h2>
+        <p>
+          Em distribuições Linux tradicionais (Ubuntu, Arch, Fedora), o sistema segue o
+          <strong>FHS (Filesystem Hierarchy Standard)</strong>: binários vão para <code>/usr/bin</code>,
+          bibliotecas compartilhadas (<code>.so</code>) vão para <code>/usr/lib</code> e <code>/lib64</code>,
+          o <em>dynamic linker</em> fica fixo em <code>/lib64/ld-linux-x86-64.so.2</code> e regras de
+          hardware ficam soltas em <code>/etc/udev/rules.d</code>.
+        </p>
+
+        <h3 id="sec-fhs">FHS Tradicional vs. <code>/nix/store</code></h3>
+        <p>
+          No NixOS, <strong>quase nada existe em <code>/usr/lib</code> ou <code>/lib64</code></strong>.
+          Todo pacote é compilado e armazenado de forma <strong>imutável</strong> em:
+        </p>
+
+        <div class="code-wrap">
+          <div class="code-header"><span>Estrutura do Nix Store</span></div>
+          <pre><code>/nix/store/&lt;hash-criptográfico&gt;-&lt;nome&gt;-&lt;versão&gt;/</code></pre>
+        </div>
+
+        <p>
+          Quando o Nix compila um programa, ele grava <strong>dentro do próprio binário ELF</strong>
+          (nos campos <code>INTERP</code> e <code>RPATH</code>) o caminho absoluto exato do linker e de
+          cada biblioteca no <code>/nix/store</code>. Duas versões diferentes da mesma biblioteca convivem
+          sem conflito e todo o sistema é reconstruído declarativamente a partir de arquivos <code>.nix</code>.
+        </p>
+
+        <div class="callout warning">
+          <div class="callout-title">Por que Embarcados &amp; PlatformIO quebram sem cuidado?</div>
+          <p>
+            Ferramentas como <strong>PlatformIO</strong>, <strong>ESP-IDF</strong>, extensões do VS Code
+            e SDKs proprietários baixam <strong>binários pré-compilados da internet em tempo de execução</strong>
+            (ex.: <code>xtensa-esp32-elf-gcc</code>, <code>arm-none-eabi-gcc</code>, <code>openocd</code>).
+          </p>
+          <p>
+            Esses binários foram compilados para FHS e procuram <code>/lib64/ld-linux-x86-64.so.2</code>.
+            Como esse arquivo não existe no NixOS, o kernel devolve o erro clássico (mesmo com o binário ali!):
+          </p>
+          <pre style="padding: 8px 0 0; color: var(--red);"><code>bash: ./xtensa-esp32-elf-gcc: cannot execute: required file not found</code></pre>
+        </div>
+
+        <h3 id="sec-solucoes">As 3 formas oficiais de resolver isso no NixOS</h3>
+        <div class="card-grid">
+          <div class="card">
+            <span class="card-tag tag-green">1. Puro (Nixpkgs)</span>
+            <h4>Toolchains nativas</h4>
+            <p>
+              Compiladas para o <code>/nix/store</code> (<code>pkgs.gcc-arm-embedded</code>,
+              <code>pkgs.openocd</code>, <code>pkgs.avrdude</code>). É o caminho mais limpo e
+              reprodutível sempre que disponível.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag tag-blue">2. buildFHSEnv</span>
+            <h4>FHS Virtual Isolado</h4>
+            <p>
+              Cria um <em>mount namespace</em> leve com <code>/usr</code>, <code>/lib</code> e
+              <code>/bin</code> virtuais só para aquele processo/shell. <strong>É o que
+              <code>pkgs.platformio</code> usa por baixo dos panos!</strong>
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag tag-yellow">3. programs.nix-ld</span>
+            <h4>Linker Shim Global</h4>
+            <p>
+              Instala um linker adaptador em <code>/lib64/ld-linux-x86-64.so.2</code> que redireciona
+              bibliotecas configuradas para o <code>/nix/store</code>. Útil para binários avulsos de terceiros.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="sec-repo">
+        <h2><span class="sec-num">02</span> Anatomia da SUA Configuração NixOS</h2>
+        <p>
+          Saber exatamente como os arquivos do seu <code>~/nixos-config</code> se conectam elimina
+          qualquer dúvida sobre onde mexer. Veja o fluxo real de avaliação do seu sistema:
+        </p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 820 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arquitetura do repositório nixos-config">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7dcfff" opacity="0.7" />
+              </marker>
+            </defs>
+
+            <!-- Top node: flake.nix -->
+            <rect x="235" y="14" width="350" height="54" rx="10" fill="#1d212b" stroke="#7dcfff" stroke-width="1.5" />
+            <text x="410" y="37" text-anchor="middle" fill="#7dcfff" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">flake.nix + flake.lock</text>
+            <text x="410" y="55" text-anchor="middle" fill="#9aa0ae" font-family="Inter, sans-serif" font-size="11.5">Entradas versionadas (nixos-26.05, home-manager, llm-agents)</text>
+
+            <!-- Arrows from flake -->
+            <path d="M 320 68 L 205 114" stroke="#7dcfff" stroke-width="1.5" opacity="0.65" marker-end="url(#arrow)" />
+            <path d="M 500 68 L 615 114" stroke="#7dcfff" stroke-width="1.5" opacity="0.65" marker-end="url(#arrow)" />
+
+            <!-- Left branch: configuration.nix -->
+            <rect x="45" y="118" width="320" height="52" rx="10" fill="#1d212b" stroke="#e0af68" stroke-width="1.5" />
+            <text x="205" y="140" text-anchor="middle" fill="#e0af68" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="700">configuration.nix (Sistema / Root)</text>
+            <text x="205" y="158" text-anchor="middle" fill="#9aa0ae" font-family="Inter, sans-serif" font-size="11">Hostname, usuários/grupos, udev, kernel, serviços globais</text>
+
+            <!-- Right branch: home.nix -->
+            <rect x="455" y="118" width="320" height="52" rx="10" fill="#1d212b" stroke="#a6e3a1" stroke-width="1.5" />
+            <text x="615" y="140" text-anchor="middle" fill="#a6e3a1" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="700">home.nix (Home Manager / Usuário)</text>
+            <text x="615" y="158" text-anchor="middle" fill="#9aa0ae" font-family="Inter, sans-serif" font-size="11">Pacotes pessoais, dotfiles, zsh/tmux, serviços de sessão</text>
+
+            <!-- Connectors to NixOS modules -->
+            <path d="M 110 170 L 110 210" stroke="#e0af68" stroke-width="1.2" opacity="0.6" />
+            <path d="M 205 170 L 205 210" stroke="#e0af68" stroke-width="1.2" opacity="0.6" />
+            <path d="M 300 170 L 300 210" stroke="#e0af68" stroke-width="1.2" opacity="0.6" />
+
+            <!-- NixOS module cards -->
+            <rect x="20" y="210" width="370" height="122" rx="10" fill="#14171e" stroke="rgba(224,175,104,0.35)" stroke-dasharray="4 3" />
+            <text x="36" y="232" fill="#e0af68" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">modules/nixos/</text>
+            <text x="36" y="255" fill="#e6dfd3" font-family="JetBrains Mono, monospace" font-size="12">• hardware.nix       <tspan fill="#9aa0ae">kernel, discos, CPU</tspan></text>
+            <text x="36" y="276" fill="#e6dfd3" font-family="JetBrains Mono, monospace" font-size="12">• boot.nix           <tspan fill="#9aa0ae">bootloader</tspan></text>
+            <text x="36" y="297" fill="#e6dfd3" font-family="JetBrains Mono, monospace" font-size="12">• desktop.nix        <tspan fill="#9aa0ae">Hyprland, PipeWire, fontes</tspan></text>
+            <text x="36" y="318" fill="#e6dfd3" font-family="JetBrains Mono, monospace" font-size="12">• system-packages    <tspan fill="#9aa0ae">pacotes globais (+ udev futuro)</tspan></text>
+
+            <!-- Connectors to Home modules -->
+            <path d="M 520 170 L 520 210" stroke="#a6e3a1" stroke-width="1.2" opacity="0.6" />
+            <path d="M 615 170 L 615 210" stroke="#a6e3a1" stroke-width="1.2" opacity="0.6" />
+            <path d="M 710 170 L 710 210" stroke="#a6e3a1" stroke-width="1.2" opacity="0.6" />
+
+            <!-- Home module cards -->
+            <rect x="430" y="210" width="370" height="122" rx="10" fill="#14171e" stroke="rgba(166,227,161,0.35)" stroke-dasharray="4 3" />
+            <text x="446" y="232" fill="#a6e3a1" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">modules/home/</text>
+            <text x="446" y="255" fill="#e6dfd3" font-family="JetBrains Mono, monospace" font-size="12">• packages.nix       <tspan fill="#9aa0ae">ripgrep, fzf, tmux, etc.</tspan></text>
+            <text x="446" y="276" fill="#e6dfd3" font-family="JetBrains Mono, monospace" font-size="12">• dotfiles.nix       <tspan fill="#9aa0ae">symlinks p/ ~/.config/*</tspan></text>
+            <text x="446" y="297" fill="#e6dfd3" font-family="JetBrains Mono, monospace" font-size="12">• terminal.nix       <tspan fill="#9aa0ae">zsh, tmux (+ direnv futuro)</tspan></text>
+            <text x="446" y="318" fill="#e6dfd3" font-family="JetBrains Mono, monospace" font-size="12">• desktop.nix        <tspan fill="#9aa0ae">cursor, playerctld, popup</tspan></text>
+          </svg>
+        </div>
+
+        <h3 id="sec-sintaxe">Entendendo a sintaxe de um Módulo Nix</h3>
+        <p>Todo módulo NixOS / Home Manager é uma <strong>função</strong> que recebe argumentos e retorna um conjunto de atributos:</p>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>Anatomia de qualquer arquivo .nix</span>
+            <button class="copy-btn" data-copy>Copiar</button>
+          </div>
+          <pre><code>{ config, lib, pkgs, ... }:
+{
+  <span class="cmt"># 1. Importa outros módulos (tudo é mesclado recursivamente)</span>
+  <span class="attr">imports</span> = [ ./outro-modulo.nix ];
+
+  <span class="cmt"># 2. Ativa opções do sistema (serviços, udev, programas)</span>
+  <span class="attr">services.udev.packages</span> = <span class="kw">with</span> pkgs; [ platformio-core.udev ];
+}</code></pre>
+        </div>
+
+        <ul>
+          <li><code>pkgs</code>: o catálogo completo do <code>nixpkgs</code> travado na versão do seu <code>flake.lock</code>.</li>
+          <li><code>config</code>: a configuração <strong>final já mesclada</strong> de todos os módulos (permite ler valores definidos em outro arquivo).</li>
+          <li><code>lib</code>: biblioteca de utilitários do Nix (<code>lib.mkOption</code>, <code>lib.mkIf</code>, <code>lib.makeBinPath</code>, etc.).</li>
+          <li><code>...</code>: ignora argumentos extras passados pelo sistema de módulos (ex.: <code>inputs</code>).</li>
+          <li><strong>Merge automático:</strong> se dois módulos diferentes definirem listas como <code>environment.systemPackages</code> ou <code>services.udev.packages</code>, o NixOS <strong>concatena</strong> ambas automaticamente!</li>
+        </ul>
+
+        <h3 id="sec-onde">Regra de ouro: Onde colocar cada configuração?</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Escopo</th>
+                <th>Onde colocar</th>
+                <th>Exemplos reais</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Sistema (Root / Hardware)</strong></td>
+                <td><code>configuration.nix</code> ou <code>modules/nixos/*.nix</code></td>
+                <td><code>services.udev.packages</code>, <code>users.users.*.extraGroups</code>, drivers, firewall, PipeWire, Hyprland.</td>
+              </tr>
+              <tr>
+                <td><strong>Usuário (Dia-a-dia)</strong></td>
+                <td><code>home.nix</code> ou <code>modules/home/*.nix</code></td>
+                <td><code>ripgrep</code>, <code>fzf</code>, <code>direnv</code>, <code>services.playerctld</code>, dotfiles em <code>~/.config</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Projeto específico</strong></td>
+                <td><code>flake.nix</code> (<code>devShells</code>) dentro da pasta do projeto</td>
+                <td><code>platformio</code>, <code>openocd</code>, <code>avrdude</code>, <code>clang-tools</code>, SDKs de placas específicas.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">Por que isolar SDKs por projeto?</div>
+          <p>
+            Manter toolchains dentro do <code>flake.nix</code> de cada projeto evita que seu Projeto A (ESP32)
+            conflite com seu Projeto B (STM32), não polui o sistema global e permite recriar o ambiente exato em
+            outra máquina com um único <code>nix develop</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="sec-pio">
+        <h2><span class="sec-num">03</span> Dissecando o Setup do PlatformIO</h2>
+        <p>
+          Cada linha da página da wiki do PlatformIO resolve uma camada específica do Linux. Entendendo
+          essas 5 peças, nada mais vai parecer "mágica".
+        </p>
+
+        <h3 id="sec-pio-pkgs">Peça 1: <code>pkgs.platformio</code> vs <code>pkgs.platformio-core</code></h3>
+        <p>Esse é o detalhe nº 1 que a wiki não explica direito e confunde quase todo mundo:</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="card-tag tag-yellow">CLI Pura + Regras udev</span>
+            <h4><code>pkgs.platformio-core</code></h4>
+            <p>
+              Pacote Python puro do <code>pio</code> + o output <code>.udev</code> com o arquivo
+              <code>99-platformio-udev.rules</code>. Se você rodar ele puro, o CLI abre, mas os compiladores
+              baixados (GCC de ESP32/ARM/AVR) falham por falta de FHS.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag tag-blue">Wrapper FHS Pronto</span>
+            <h4><code>pkgs.platformio</code></h4>
+            <p>
+              No Nixpkgs (<code>chrootenv.nix</code>), ele envolve o <code>platformio-core</code> com
+              <code>buildFHSEnv</code> (já trazendo <code>glibc</code>, <code>zlib</code>, <code>ncurses</code>,
+              <code>udev</code>, <code>git</code>). As toolchains baixadas rodam direto!
+            </p>
+          </div>
+        </div>
+
+        <ul>
+          <li>Para <strong>executar <code>pio</code></strong>: use <code>pkgs.platformio</code>.</li>
+          <li>Para <strong>regras de hardware (<code>udev</code>)</strong>: use <code>pkgs.platformio-core.udev</code>.</li>
+        </ul>
+
+        <h3 id="sec-udev">Peça 2: Acesso ao Hardware (<code>udev</code> + grupo <code>dialout</code>)</h3>
+        <p>Quando você pluga uma placa (ESP32 com CP2102/CH340, Arduino, STM32 com ST-Link, RP2040) na USB:</p>
+        <ol>
+          <li>O <strong>kernel Linux</strong> lê o <code>idVendor:idProduct</code> e carrega o driver (<code>cp210x</code>, <code>ch341</code>, <code>ftdi_sio</code>, <code>cdc_acm</code>).</li>
+          <li>O kernel cria o dispositivo em <code>/dev/ttyUSB0</code>, <code>/dev/ttyACM0</code> ou <code>/dev/bus/usb/...</code>.</li>
+          <li>O daemon <strong><code>systemd-udevd</code></strong> aplica arquivos <code>.rules</code> definindo permissões de leitura/escrita.</li>
+        </ol>
+
+        <p>
+          No NixOS você nunca edita <code>/etc/udev/rules.d</code> manualmente. Você declara no nível de sistema
+          (ex.: em <code>modules/nixos/embedded.nix</code> importado pelo <code>configuration.nix</code>):
+        </p>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>modules/nixos/embedded.nix (ou configuration.nix)</span>
+            <button class="copy-btn" data-copy>Copiar</button>
+          </div>
+          <pre><code>{ pkgs, ... }:
+{
+  <span class="cmt"># O NixOS coleta automaticamente lib/udev/rules.d/*.rules desses pacotes</span>
+  <span class="attr">services.udev.packages</span> = <span class="kw">with</span> pkgs; [
+    platformio-core.udev <span class="cmt"># 99-platformio-udev.rules (ESP32, Arduino, Teensy, ST-Link...)</span>
+    openocd              <span class="cmt"># 60-openocd.rules (debuggers JTAG/SWD: ST-Link, J-Link, CMSIS-DAP)</span>
+  ];
+}</code></pre>
+        </div>
+
+        <p>E no seu <code>configuration.nix</code>, adicione <code>"dialout"</code> ao <code>extraGroups</code> do seu usuário:</p>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>configuration.nix (linha 21-26)</span>
+            <button class="copy-btn" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="attr">users.users.roniery-abreu</span> = {
+  <span class="attr">isNormalUser</span> = <span class="val">true</span>;
+  <span class="attr">shell</span> = pkgs.zsh;
+  <span class="attr">extraGroups</span> = [ <span class="str">"wheel"</span> <span class="str">"networkmanager"</span> <span class="str">"video"</span> <span class="str">"audio"</span> <span class="str">"dialout"</span> ];
+};</code></pre>
+        </div>
+
+        <div class="callout important">
+          <div class="callout-title">Por que os dois (udev + dialout) e atenção pós-rebuild!</div>
+          <ul>
+            <li><code>platformio-core.udev</code> aplica <code>TAG+="uaccess"</code>, liberando acesso automático ao usuário da sessão (essencial para debuggers USB raw que não são seriais).</li>
+            <li><code>dialout</code> garante fallback para qualquer conversor USB-Serial genérico (<code>/dev/ttyUSB*</code>, <code>/dev/ttyACM*</code>) cujo ID não esteja listado nas regras.</li>
+            <li>Mudar <code>extraGroups</code> exige <strong>logout e login</strong> (confira rodando <code>groups</code>). Mudar regras <code>udev</code> exige <strong>desplugar e replugar a placa</strong>.</li>
+          </ul>
+        </div>
+
+        <h3 id="sec-devshell">Peça 3: Ambiente por Projeto (<code>shell.nix</code> vs <code>flake.nix</code>)</h3>
+        <p>
+          A wiki antiga mostra <code>shell.nix</code> com <code>import &lt;nixpkgs&gt; {}</code>, que depende de
+          <em>channels</em> legados. Como seu sistema já usa <strong>Flakes</strong>, o jeito moderno e 100%
+          reprodutível é criar um <code>flake.nix</code> na raiz do seu projeto embarcado:
+        </p>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>meu-projeto-esp32/flake.nix</span>
+            <button class="copy-btn" data-copy>Copiar</button>
+          </div>
+          <pre><code>{
+  <span class="attr">description</span> = <span class="str">"Ambiente embarcado com PlatformIO"</span>;
+
+  <span class="attr">inputs</span> = {
+    <span class="attr">nixpkgs.url</span> = <span class="str">"github:NixOS/nixpkgs/nixos-26.05"</span>;
+  };
+
+  <span class="attr">outputs</span> = { self, nixpkgs }:
+    <span class="kw">let</span>
+      <span class="attr">system</span> = <span class="str">"x86_64-linux"</span>;
+      <span class="attr">pkgs</span> = nixpkgs.legacyPackages.${system};
+    <span class="kw">in</span>
+    {
+      <span class="attr">devShells.${system}.default</span> = pkgs.mkShell {
+        <span class="cmt"># Ferramentas adicionadas ao PATH ao rodar 'nix develop'</span>
+        <span class="attr">packages</span> = <span class="kw">with</span> pkgs; [
+          platformio   <span class="cmt"># CLI 'pio' já empacotada em FHS</span>
+          openocd      <span class="cmt"># Opcional: debug/flash via JTAG/SWD</span>
+          picocom      <span class="cmt"># Opcional: terminal serial leve</span>
+          clang-tools  <span class="cmt"># Fornece 'clangd' para LSP C/C++ no Neovim</span>
+        ];
+
+        <span class="cmt"># Executado toda vez que você entra no ambiente</span>
+        <span class="attr">shellHook</span> = <span class="str">''
+          # Isola toolchains dentro do projeto (adicione .platformio/ ao .gitignore).
+          # Remova esta linha se quiser compartilhar o cache global em ~/.platformio
+          export PLATFORMIO_CORE_DIR="$PWD/.platformio"
+        ''</span>;
+      };
+    };
+}</code></pre>
+        </div>
+
+        <h4>Como usar na prática</h4>
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>Terminal (dentro da pasta do projeto)</span>
+            <button class="copy-btn" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="cmt"># Se a pasta for um repo Git, Flakes só enxergam arquivos rastreados:</span>
+git add flake.nix
+
+<span class="cmt"># Entra no devShell (com nix-your-shell ativo, já cai no seu Zsh!)</span>
+nix develop
+
+<span class="cmt"># Comandos PlatformIO</span>
+pio project init --board esp32dev
+pio run
+pio run -t upload
+pio device monitor</code></pre>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">Dica Pro: Ativação automática com direnv + nix-direnv</div>
+          <p>
+            Adicione no seu <code>modules/home/terminal.nix</code>:
+          </p>
+          <pre style="padding: 8px 0; color: var(--fg);"><code>programs.direnv = {
+  enable = true;
+  nix-direnv.enable = true;
+  enableZshIntegration = true;
+};</code></pre>
+          <p>
+            Depois, crie um arquivo <code>.envrc</code> na pasta do projeto contendo apenas <code>use flake</code>
+            e rode <code>direnv allow</code>. Sempre que você der <code>cd projeto/</code>, o ambiente carrega
+            do cache em milissegundos e descarrega sozinho quando você sair da pasta!
+          </p>
+        </div>
+
+        <h3 id="sec-fhs-custom">Peça 4: Criando seu próprio <code>buildFHSEnv</code> (quando precisar)</h3>
+        <p>
+          Para 95% das placas, <code>pkgs.platformio</code> basta. Mas se alguma toolchain exótica ou SDK
+          reclamar de uma biblioteca faltando (ex.: <code>libusb-1.0.so.0</code>, <code>libxml2.so.2</code>),
+          você pode construir seu próprio FHS customizado direto no <code>flake.nix</code>:
+        </p>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>devShell customizado com pkgs.buildFHSEnv</span>
+            <button class="copy-btn" data-copy>Copiar</button>
+          </div>
+          <pre><code><span class="attr">devShells.${system}.default</span> = (pkgs.buildFHSEnv {
+  <span class="attr">name</span> = <span class="str">"pio-fhs"</span>;
+
+  <span class="cmt"># Pacotes montados dentro de /usr/bin e /usr/lib virtuais</span>
+  <span class="attr">targetPkgs</span> = pkgs: <span class="kw">with</span> pkgs; [
+    platformio-core  <span class="cmt"># aqui usamos o core puro, pois NÓS criamos o FHS</span>
+    git
+    python3
+    zlib
+    ncurses5
+    libusb1
+    udev
+    stdenv.cc.cc.lib <span class="cmt"># fornece libstdc++.so.6</span>
+  ];
+
+  <span class="cmt"># Bibliotecas para toolchains 64-bit e legadas 32-bit</span>
+  <span class="attr">multiPkgs</span> = pkgs: <span class="kw">with</span> pkgs; [
+    zlib
+    udev
+  ];
+
+  <span class="attr">profile</span> = <span class="str">''
+    export PLATFORMIO_CORE_DIR="$PWD/.platformio"
+  ''</span>;
+
+  <span class="attr">runScript</span> = <span class="str">"zsh"</span>;
+}).env;</code></pre>
+        </div>
+
+        <h3 id="sec-neovim">Peça 5: Neovim + <code>clangd</code> (LSP sem erros falsos)</h3>
+        <p>Como você usa <strong>Neovim</strong>, estes 3 passos garantem autocomplete e <em>go-to-definition</em> perfeitos em firmware C/C++:</p>
+        <ol>
+          <li>
+            <strong>Gere o <code>compile_commands.json</code>:</strong> dentro do projeto (com o devShell ativo), rode:
+            <div class="code-wrap">
+              <div class="code-header"><span>Gerando banco de compilação</span><button class="copy-btn" data-copy>Copiar</button></div>
+              <pre><code>pio run -t compiledb</code></pre>
+            </div>
+            Isso registra todos os <code>-I</code> (includes) e macros (<code>-DESP32</code>, <code>-DARDUINO</code>) que o PlatformIO passa ao compilador.
+          </li>
+          <li>
+            <strong>Configure <code>--query-driver</code> no <code>clangd</code>:</strong> os headers padrão do microcontrolador
+            ficam dentro da toolchain cruzada (e não no GCC do PC). Passar <code>--query-driver=**/*gcc*,**/*g++*</code>
+            nos argumentos do <code>clangd</code> permite que ele descubra os <em>system includes</em> do compilador cruzado automaticamente.
+          </li>
+          <li>
+            <strong>Abra o <code>nvim</code> de dentro do ambiente</strong> (<code>nix develop</code> ou automático via <code>direnv</code>) para que o LSP enxergue o <code>PATH</code> e a toolchain.
+          </li>
+        </ol>
+        <p style="font-size: 13.5px; color: var(--fg-muted);">
+          <em>(Se algum dia usar VS Code/VSCodium: abra <code>code .</code> de dentro do <code>nix develop</code> e coloque
+          <code>"platformio-ide.useBuiltinPIOCore": false</code> no <code>settings.json</code>.)</em>
+        </p>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section id="sec-framework">
+        <h2><span class="sec-num">04</span> Framework: Como Fazer QUALQUER Setup no NixOS</h2>
+        <p>
+          Sempre que quiser configurar qualquer ferramenta nova no NixOS (Embarcados, Rust, Docker,
+          Android, CUDA, IA local), passe por este checklist de 5 perguntas:
+        </p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-badge">1</div>
+            <div>
+              <div class="step-title">Precisa de acesso a hardware, kernel, grupo ou daemon root?</div>
+              <p class="step-desc">
+                Se sim, vai em <code>modules/nixos/</code> (<code>services.*</code>, <code>hardware.*</code>,
+                <code>users.users.*.extraGroups</code>, <code>services.udev.packages</code>) e exige <code>sudo nixos-rebuild switch</code>.
+              </p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-badge">2</div>
+            <div>
+              <div class="step-title">É uma ferramenta global do seu dia-a-dia ou de um projeto específico?</div>
+              <p class="step-desc">
+                Dia-a-dia → <code>modules/home/packages.nix</code> (ou <code>programs.*</code> no Home Manager).
+                Projeto específico → <code>flake.nix</code> (<code>devShells</code>) na pasta do projeto + <code>direnv</code>.
+              </p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-badge">3</div>
+            <div>
+              <div class="step-title">Existe opção dedicada (<code>programs.*</code> / <code>services.*</code>) antes de jogar em <code>Packages</code>?</div>
+              <p class="step-desc">
+                Sempre cheque <strong>search.nixos.org</strong> (abas <em>Options</em> e <em>Packages</em>) e o
+                <em>Home Manager Options Search</em>. Instalar só o pacote coloca o binário no <code>PATH</code>;
+                ativar o módulo configura <code>udev</code>, <code>systemd</code>, polkit, integrações de shell e variáveis de ambiente automaticamente.
+              </p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-badge">4</div>
+            <div>
+              <div class="step-title">A ferramenta baixa binários prontos de fora do Nix?</div>
+              <p class="step-desc">
+                Se sim: (a) verifique se já existe um pacote FHS pronto no Nixpkgs (como <code>pkgs.platformio</code>),
+                (b) crie um <code>pkgs.buildFHSEnv</code> no <code>devShell</code> do projeto, ou
+                (c) habilite <code>programs.nix-ld.enable = true</code> para binários avulsos.
+              </p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-badge">5</div>
+            <div>
+              <div class="step-title">Precisa editar configs/scripts com frequência sem rebuild?</div>
+              <p class="step-desc">
+                Faça como já está no seu <code>modules/home/dotfiles.nix</code>: mantenha os arquivos em
+                <code>~/nixos-config/dotfiles/</code> com <code>mkOutOfStoreSymlink</code> (e use wrappers Nix
+                para travar dependências pesadas, como fizemos no <code>waybar-audio-popup</code>).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section id="sec-troubleshooting">
+        <h2><span class="sec-num">05</span> Troubleshooting Rápido (Embarcados no NixOS)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sintoma / Erro</th>
+                <th>Causa Real</th>
+                <th>Como Resolver</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Permission denied: '/dev/ttyUSB0'</code></td>
+                <td>Faltam regras <code>udev</code>, grupo <code>dialout</code>, relogin ou replugar a placa.</td>
+                <td>
+                  1) Conferir <code>services.udev.packages</code> + <code>dialout</code>.<br />
+                  2) Rodar <code>groups</code> para confirmar <code>dialout</code>.<br />
+                  3) Desplugar/replugar (ou <code>sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</code>).
+                </td>
+              </tr>
+              <tr>
+                <td>Placa não cria <code>/dev/ttyUSB*</code> ou <code>/dev/ttyACM*</code></td>
+                <td>Cabo USB só de energia (sem dados) ou placa fora do modo bootloader.</td>
+                <td>Rodar <code>dmesg -w</code> e plugar a placa. Se nada aparecer no log do kernel, troque o cabo/porta USB.</td>
+              </tr>
+              <tr>
+                <td><code>cannot execute: required file not found</code></td>
+                <td>Binário baixado rodando fora de FHS (<code>platformio-core</code> puro).</td>
+                <td>Trocar para <code>pkgs.platformio</code> ou envolver o shell em <code>pkgs.buildFHSEnv</code>.</td>
+              </tr>
+              <tr>
+                <td><code>error while loading shared libraries: libXYZ.so</code></td>
+                <td>O FHS não inclui aquela biblioteca compartilhada específica.</td>
+                <td>Adicionar o pacote correspondente em <code>targetPkgs</code> / <code>multiPkgs</code> do seu <code>buildFHSEnv</code>.</td>
+              </tr>
+              <tr>
+                <td><code>path '.../flake.nix' does not exist</code></td>
+                <td>Em repos Git, Flakes ignoram arquivos não rastreados pelo Git.</td>
+                <td>Rodar <code>git add flake.nix</code> (basta adicionar ao index, não precisa commitar).</td>
+              </tr>
+              <tr>
+                <td><code>pio</code> não aparece após rebuild</td>
+                <td>Módulo não importado em <code>imports = [...]</code>, ou pacote está apenas no <code>devShell</code>.</td>
+                <td>Conferir <code>imports</code> ou entrar no ambiente do projeto com <code>nix develop</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        <span>NixOS &amp; PlatformIO Handbook • 100% offline</span>
+        <span>~/nixos-config/docs/nixos-platformio-handbook.html</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // Progress bar + Scroll-spy TOC
+    const progressBar = document.getElementById("progress-bar");
+    const tocLinks = Array.from(document.querySelectorAll(".toc a"));
+    const targets = tocLinks
+      .map(link => document.querySelector(link.getAttribute("href")))
+      .filter(Boolean);
+
+    function updateScroll() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = docHeight > 0 ? `${(scrollTop / docHeight) * 100}%` : "0%";
+
+      let current = targets[0];
+      for (const el of targets) {
+        if (el.getBoundingClientRect().top <= 110) {
+          current = el;
+        }
+      }
+      tocLinks.forEach(a => {
+        a.classList.toggle("active", current && a.getAttribute("href") === `#${current.id}`);
+      });
+    }
+
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    updateScroll();
+
+    // Copy buttons
+    document.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const pre = btn.closest(".code-wrap").querySelector("pre");
+        if (!pre) return;
+        navigator.clipboard.writeText(pre.innerText).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = "Copiado!";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove("copied");
+          }, 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
