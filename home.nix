@@ -21,6 +21,7 @@ in
     nodejs
     wl-clipboard
     wofi
+    tree-sitter
   ];
 
   programs.nix-your-shell = {
